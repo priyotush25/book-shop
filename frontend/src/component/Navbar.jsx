@@ -1,180 +1,247 @@
 
-import React, { useState } from "react";
-import { Link } from "react-router";
-
+import React, { useState, useRef, useEffect } from "react";
 import Container from "./Container";
-import Button from "./Button";
+import { Link, NavLink, useNavigate } from "react-router";
+import useAuth from "../hooks/useAuth";
+import { toast } from "react-toastify";
 
 const Navbar = () => {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [showProfile, setShowProfile] = useState(false);
-  const [showMenu, setShowMenu] = useState(false);
+  const { user, loading, logout } = useAuth();
 
-  const handleLogout = () => {
-    setIsLoggedIn(false);
-    setShowProfile(false);
-    setShowMenu(false);
+  const navigate = useNavigate();
+
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const dropdownRef = useRef(null);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target)
+      ) {
+        setDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+  // Logout function
+  const handleLogout = async () => {
+    try {
+      await logout();
+
+      setDropdownOpen(false);
+      setMenuOpen(false);
+
+      toast.success("Logout successful!");
+
+      navigate("/login");
+    } catch (error) {
+      toast.error(error.message);
+    }
   };
 
-  const closeMobileMenu = () => {
-    setShowMenu(false);
-  };
+  // NavLink style
+  const navLinkClass = ({ isActive }) =>
+    `font-semibold transition ${
+      isActive
+        ? "text-blue-400"
+        : "text-white hover:text-blue-400"
+    }`;
 
   return (
-    <nav className="bg-slate-900 text-white shadow-lg">
-      <Container className="py-4">
+    <nav className="bg-blue-950 py-3 shadow-lg">
+      <Container className="flex items-center justify-between">
 
-        <div className="flex items-center justify-between">
+        {/* Logo */}
+        <Link to="/">
+          <h1 className="text-3xl md:text-4xl font-black text-white">
+            BookShop
+          </h1>
+        </Link>
 
-          {/* Logo */}
-          <Link
-            to="/"
-            className="text-2xl font-bold text-sky-400"
-          >
-            BookStore
-          </Link>
+        {/* Desktop Menu */}
+        <div className="hidden md:flex items-center gap-6">
 
-          {/* Desktop Navigation */}
-          <ul className="hidden md:flex items-center gap-8">
-            <li>
-              <Link to="/" className="hover:text-sky-400 transition">
-                Home
-              </Link>
-            </li>
+          <NavLink to="/" className={navLinkClass}>
+            Home
+          </NavLink>
 
-            <li>
-              <Link to="/books" className="hover:text-sky-400 transition">
-                Books
-              </Link>
-            </li>
+          <NavLink to="/books" className={navLinkClass}>
+            Books
+          </NavLink>
 
-            <li>
-              <Link to="/about" className="hover:text-sky-400 transition">
-                About
-              </Link>
-            </li>
-          </ul>
+          <NavLink to="/about" className={navLinkClass}>
+            About
+          </NavLink>
 
-          {/* Desktop Login / Profile */}
-          <div className="hidden md:block relative">
+        </div>
 
-            {!isLoggedIn ? (
-              <Button
-                onClick={() => (window.location.href = "/login")}
-                className="px-5 py-2"
+        {/* Right Side */}
+        <div className="flex items-center gap-4">
+
+          {loading ? (
+            <p className="text-white text-sm">Loading...</p>
+          ) : user ? (
+
+            /* User Profile Dropdown */
+            <div className="relative" ref={dropdownRef}>
+
+              {/* Only Profile Image */}
+              <button
+                onClick={() => setDropdownOpen(!dropdownOpen)}
+                className="w-11 h-11 rounded-full border-2 border-white overflow-hidden focus:outline-none focus:ring-2 focus:ring-blue-400"
+                aria-label="Open profile menu"
+                aria-expanded={dropdownOpen}
               >
-                Login
-              </Button>
-            ) : (
-              <div>
-                <Button
-                  variant="secondary"
-                  onClick={() => setShowProfile(!showProfile)}
-                  className="bg-slate-700 text-white hover:bg-slate-600"
-                >
-                  My Profile ▼
-                </Button>
+                {user.photoURL ? (
+                  <img
+                    src={user.photoURL}
+                    alt="Profile"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-blue-500 flex items-center justify-center text-white text-xl font-bold">
+                    {user.displayName?.charAt(0)?.toUpperCase() || "U"}
+                  </div>
+                )}
+              </button>
 
-                {showProfile && (
-                  <div className="absolute right-0 mt-3 w-48 bg-white text-slate-800 rounded-lg shadow-xl overflow-hidden z-50">
+              {/* Dropdown */}
+              {dropdownOpen && (
+                <div className="absolute right-0 top-14 w-64 bg-white rounded-lg shadow-xl border border-gray-200 z-50 overflow-hidden">
 
-                    <p className="px-4 py-3 font-semibold border-b">
-                      My Account
+                  {/* User Information */}
+                  <div className="px-4 py-4 border-b border-gray-200">
+                    <p className="font-bold text-gray-800">
+                      {user.displayName || "User"}
                     </p>
 
-                    <Link
-                      to="/profile"
-                      onClick={() => setShowProfile(false)}
-                      className="block px-4 py-2 hover:bg-slate-100"
-                    >
-                      Profile
-                    </Link>
+                    <p className="text-sm text-gray-500 break-all">
+                      {user.email}
+                    </p>
+                  </div>
+
+                  {/* Dropdown Links */}
+                  <div className="py-2">
 
                     <Link
-                      to="/orders"
-                      onClick={() => setShowProfile(false)}
-                      className="block px-4 py-2 hover:bg-slate-100"
+                      to="/dashboard"
+                      onClick={() => setDropdownOpen(false)}
+                      className="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition"
                     >
-                      My Orders
+                      Dashboard
                     </Link>
 
                     <button
                       onClick={handleLogout}
-                      className="w-full text-left px-4 py-2 text-red-600 hover:bg-red-50"
+                      className="w-full text-left px-4 py-2 text-red-600 hover:bg-red-50 transition"
                     >
                       Logout
                     </button>
 
                   </div>
-                )}
-              </div>
-            )}
-          </div>
 
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setShowMenu(!showMenu)}
-            className="md:hidden text-2xl"
-            aria-label="Toggle navigation menu"
-            aria-expanded={showMenu}
-          >
-            ☰
-          </button>
-
-        </div>
-
-        {/* Mobile Navigation */}
-        {showMenu && (
-          <div className="md:hidden mt-4 border-t border-slate-700 pt-4">
-            <div className="flex flex-col gap-4">
-
-              <Link to="/" onClick={closeMobileMenu}>
-                Home
-              </Link>
-
-              <Link to="/books" onClick={closeMobileMenu}>
-                Books
-              </Link>
-
-              <Link to="/about" onClick={closeMobileMenu}>
-                About
-              </Link>
-
-              {!isLoggedIn ? (
-                <Link
-                  to="/login"
-                  onClick={closeMobileMenu}
-                  className="block"
-                >
-                  <Button className="w-full">
-                    Login
-                  </Button>
-                </Link>
-              ) : (
-                <>
-                  <Link to="/profile" onClick={closeMobileMenu}>
-                    My Profile
-                  </Link>
-
-                  <Link to="/orders" onClick={closeMobileMenu}>
-                    My Orders
-                  </Link>
-
-                  <Button
-                    variant="danger"
-                    onClick={handleLogout}
-                    className="w-full"
-                  >
-                    Logout
-                  </Button>
-                </>
+                </div>
               )}
 
             </div>
-          </div>
-        )}
 
+          ) : (
+
+            /* Login / Register */
+            <div className="hidden md:flex items-center gap-3">
+
+              <Link
+                to="/login"
+                className="text-white font-semibold hover:text-blue-400"
+              >
+                Login
+              </Link>
+
+              <Link
+                to="/register"
+                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md font-semibold transition"
+              >
+                Register
+              </Link>
+
+            </div>
+          )}
+
+          {/* Mobile Menu Button */}
+          <button
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="md:hidden text-white text-2xl"
+            aria-label="Toggle navigation"
+            aria-expanded={menuOpen}
+          >
+            {menuOpen ? "✕" : "☰"}
+          </button>
+
+        </div>
       </Container>
+
+      {/* Mobile Navigation */}
+      {menuOpen && (
+        <div className="md:hidden bg-blue-900 mt-3 px-5 py-5 space-y-4">
+
+          <NavLink
+            to="/"
+            className={navLinkClass}
+            onClick={() => setMenuOpen(false)}
+          >
+            Home
+          </NavLink>
+
+          <NavLink
+            to="/books"
+            className={`${navLinkClass} block`}
+            onClick={() => setMenuOpen(false)}
+          >
+            Books
+          </NavLink>
+
+          <NavLink
+            to="/about"
+            className={`${navLinkClass} block`}
+            onClick={() => setMenuOpen(false)}
+          >
+            About
+          </NavLink>
+
+          {!loading && !user && (
+            <div className="flex flex-col gap-3 border-t border-blue-700 pt-4">
+
+              <Link
+                to="/login"
+                onClick={() => setMenuOpen(false)}
+                className="text-white font-semibold"
+              >
+                Login
+              </Link>
+
+              <Link
+                to="/register"
+                onClick={() => setMenuOpen(false)}
+                className="bg-blue-600 text-white text-center py-2 rounded-md"
+              >
+                Register
+              </Link>
+
+            </div>
+          )}
+
+        </div>
+      )}
     </nav>
   );
 };
