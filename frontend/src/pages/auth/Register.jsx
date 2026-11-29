@@ -1,31 +1,33 @@
 import React, { useState } from 'react';
 import Container from '../../component/Container';
-import { createUserWithEmailAndPassword } from "firebase/auth";
-import { auth } from '../../firebase/firebase';
 import { toast } from 'react-toastify';
+import useAuth from '../../hooks/useAuth';
 
 const Register = () => {
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [password, setPassword] = useState("")
 
-  const handleSubmit = (e) => {
+const {createUser} = useAuth();
+
+  const handleSubmit = async(e) => {
     e.preventDefault();
 
     console.log(name, email, password);
 
-    createUserWithEmailAndPassword(auth, email, password, name)
-      .then(res => {
-        console.log(res);
-        toast.success("Registration Successful!");
+   try{
+    const result = await createUser(name, email, password);
+    console.log(name, email, password);
+    toast.success("Registration successful");
 
-      })
-      .catch(error => {
-        console.log("Firebase Error Code:", error.code);
-        console.log("Firebase Error Message:", error.message);
+    setEmail("");
+    setName("");
+    setPassword("");
 
-        toast.error(error.message);
-      })
+   }catch(error){
+    console.log(error.message);
+    toast.error(error.code,error.message);
+   }
 
 
   }
