@@ -1,218 +1,209 @@
 
-import React, { useState } from "react";
+import { useForm } from "react-hook-form";
 import { Link } from "react-router";
+import {
+  User,
+  Mail,
+  Lock,
+  BookOpen,
+  UserPlus,
+} from "lucide-react";
+
+import Container from "../../component/Container";
 
 const Register = () => {
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
+  const {
+    register,
+    handleSubmit,
+    watch,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    mode: "onBlur",
   });
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+  const password = watch("password");
 
-    setFormData({
-      ...formData,
-      [name]: value,
-    });
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
-    if (formData.password !== formData.confirmPassword) {
-      alert("Password and Confirm Password do not match!");
-      return;
-    }
-
-    console.log("Register Data:", formData);
+  const onSubmit = (data) => {
+    console.log(data);
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center bg-slate-100 px-4 py-10">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-100 flex items-center justify-center py-12 px-4">
 
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
+      <Container>
+        <div className="max-w-md mx-auto bg-white rounded-2xl shadow-xl border border-gray-100 p-6 sm:p-8">
 
-        {/* Header */}
-        <div className="text-center mb-8">
+          {/* Header */}
+          <div className="text-center mb-8">
 
-          <h1 className="text-3xl font-bold text-sky-600">
-            BookStore
-          </h1>
-
-          <h2 className="text-2xl font-semibold text-slate-800 mt-5">
-            Create Account
-          </h2>
-
-          <p className="text-gray-500 mt-2">
-            Join our BookStore community today
-          </p>
-
-        </div>
-
-        {/* Register Form */}
-        <form onSubmit={handleSubmit}>
-
-          {/* Full Name */}
-          <div className="mb-5">
-
-            <label className="block text-sm font-medium text-slate-700 mb-2">
-              Full Name
-            </label>
-
-            <input
-              type="text"
-              name="name"
-              value={formData.name}
-              onChange={handleChange}
-              placeholder="Enter your full name"
-              required
-              className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition"
-            />
-
-          </div>
-
-          {/* Email */}
-          <div className="mb-5">
-
-            <label className="block text-sm font-medium text-slate-700 mb-2">
-              Email Address
-            </label>
-
-            <input
-              type="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              placeholder="Enter your email"
-              required
-              className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition"
-            />
-
-          </div>
-
-          {/* Password */}
-          <div className="mb-5">
-
-            <label className="block text-sm font-medium text-slate-700 mb-2">
-              Password
-            </label>
-
-            <div className="relative">
-
-              <input
-                type={showPassword ? "text" : "password"}
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                placeholder="Create a password"
-                required
-                minLength={6}
-                className="w-full border border-gray-300 rounded-lg px-4 py-3 pr-20 outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition"
-              />
-
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-sky-600 font-medium"
-              >
-                {showPassword ? "Hide" : "Show"}
-              </button>
-
+            <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-blue-200">
+              <BookOpen size={32} className="text-white" />
             </div>
 
+            <h2 className="text-3xl font-bold text-gray-800">
+              Create Account
+            </h2>
+
+            <p className="text-gray-500 mt-2">
+              Join our book community today!
+            </p>
+
           </div>
 
-          {/* Confirm Password */}
-          <div className="mb-5">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
 
-            <label className="block text-sm font-medium text-slate-700 mb-2">
-              Confirm Password
-            </label>
+            {/* Name */}
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                Full Name
+              </label>
 
-            <div className="relative">
+              <div className="relative">
+                <User
+                  size={19}
+                  className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                />
 
-              <input
-                type={showConfirmPassword ? "text" : "password"}
-                name="confirmPassword"
-                value={formData.confirmPassword}
-                onChange={handleChange}
-                placeholder="Confirm your password"
-                required
-                minLength={6}
-                className="w-full border border-gray-300 rounded-lg px-4 py-3 pr-20 outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition"
-              />
+                <input
+                  type="text"
+                  placeholder="Enter your name"
+                  {...register("name", {
+                    required: "Name is required",
+                    minLength: {
+                      value: 3,
+                      message: "Name must be at least 3 characters",
+                    },
+                  })}
+                  className="w-full pl-11 pr-4 py-3 border border-gray-300 rounded-xl outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition"
+                />
+              </div>
 
-              <button
-                type="button"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-sky-600 font-medium"
-              >
-                {showConfirmPassword ? "Hide" : "Show"}
-              </button>
-
+              {errors.name && (
+                <p className="text-red-500 text-sm mt-1">
+                  {errors.name.message}
+                </p>
+              )}
             </div>
 
-          </div>
+            {/* Email */}
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                Email Address
+              </label>
 
-          {/* Terms & Conditions */}
-          <div className="mb-6">
+              <div className="relative">
+                <Mail
+                  size={19}
+                  className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                />
 
-            <label className="flex items-start gap-2 text-sm text-gray-600">
+                <input
+                  type="email"
+                  placeholder="Enter your email"
+                  {...register("email", {
+                    required: "Email is required",
+                  })}
+                  className="w-full pl-11 pr-4 py-3 border border-gray-300 rounded-xl outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition"
+                />
+              </div>
 
-              <input
-                type="checkbox"
-                required
-                className="w-4 h-4 mt-1 accent-sky-600"
-              />
+              {errors.email && (
+                <p className="text-red-500 text-sm mt-1">
+                  {errors.email.message}
+                </p>
+              )}
+            </div>
 
-              <span>
-                I agree to the{" "}
-                <Link
-                  to="/terms"
-                  className="text-sky-600 hover:underline"
-                >
-                  Terms & Conditions
-                </Link>
-              </span>
+            {/* Password */}
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                Password
+              </label>
 
-            </label>
+              <div className="relative">
+                <Lock
+                  size={19}
+                  className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                />
 
-          </div>
+                <input
+                  type="password"
+                  placeholder="Enter your password"
+                  {...register("password", {
+                    required: "Password is required",
+                    minLength: {
+                      value: 6,
+                      message: "Password must be at least 6 characters",
+                    },
+                  })}
+                  className="w-full pl-11 pr-4 py-3 border border-gray-300 rounded-xl outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition"
+                />
+              </div>
 
-          {/* Register Button */}
-          <button
-            type="submit"
-            className="w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold py-3 rounded-lg transition duration-300"
-          >
-            Create Account
-          </button>
+              {errors.password && (
+                <p className="text-red-500 text-sm mt-1">
+                  {errors.password.message}
+                </p>
+              )}
+            </div>
 
-        </form>
+            {/* Confirm Password */}
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                Confirm Password
+              </label>
 
-        {/* Login Link */}
-        <div className="text-center mt-7">
+              <div className="relative">
+                <Lock
+                  size={19}
+                  className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                />
 
-          <p className="text-sm text-gray-600">
-            Already have an account?
+                <input
+                  type="password"
+                  placeholder="Confirm your password"
+                  {...register("confirmPassword", {
+                    required: "Confirm password is required",
+                    validate: (value) =>
+                      value === password ||
+                      "Passwords do not match",
+                  })}
+                  className="w-full pl-11 pr-4 py-3 border border-gray-300 rounded-xl outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition"
+                />
+              </div>
 
+              {errors.confirmPassword && (
+                <p className="text-red-500 text-sm mt-1">
+                  {errors.confirmPassword.message}
+                </p>
+              )}
+            </div>
+
+            {/* Submit */}
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-semibold py-3 rounded-xl transition duration-300 shadow-lg shadow-blue-200"
+            >
+              <UserPlus size={20} />
+              {isSubmitting ? "Registering..." : "Create Account"}
+            </button>
+
+          </form>
+
+          {/* Login Link */}
+          <div className="mt-7 text-center text-sm text-gray-600">
+            Already have an account?{" "}
             <Link
               to="/login"
-              className="text-sky-600 font-semibold ml-1 hover:underline"
+              className="text-blue-600 font-semibold hover:text-blue-800 hover:underline"
             >
               Login
             </Link>
-
-          </p>
+          </div>
 
         </div>
-
-      </div>
+      </Container>
 
     </div>
   );
