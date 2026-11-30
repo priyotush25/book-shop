@@ -5,31 +5,23 @@ import Book from "../models/Book.js";
 // Add Book controller
 export const addBook = async (req, res) => {
   try {
+
+    console.log("Body:", req.body);
+    console.log("File:", req.file);
+
+
     const {
       title,
       author,
-      description,
       price,
-      category,
-      image,
-      ISBN,
-      publisher,
+      description
     } = req.body;
 
+    const image = req.file;
+
     // require
-    if (
-      !title ||
-      !author ||
-      !description ||
-      !Number.isFinite(Number(price)) ||
-      Number(price) < 0 ||
-      !price == undefined ||
-      !price == null ||
-      !category ||
-      !image ||
-      !ISBN ||
-      !publisher
-    ) {
+    if (!title || !author || !price || !image || !description) {
+
       return res.status(400).json({
         success: false,
         message: "All fields are required",
@@ -40,12 +32,9 @@ export const addBook = async (req, res) => {
     const book = await Book.create({
       title,
       author,
-      description,
       price,
-      category,
       image,
-      ISBN,
-      publisher,
+      description
     });
 
     return res.status(201).json({
@@ -60,6 +49,10 @@ export const addBook = async (req, res) => {
     });
   }
 };
+
+
+
+
 
 // Get all books controller
 export const getAllBooks = async (req, res) => {
@@ -118,21 +111,21 @@ export const getAllBooks = async (req, res) => {
 };
 
 // Get books by sort
-export const sortBooks = async(req, res)=>{
-  try{
-    const {sortBy = "title", order = "asc"} = req.query;
+export const sortBooks = async (req, res) => {
+  try {
+    const { sortBy = "title", order = "asc" } = req.query;
     const allowFields = [
       "title", "author", "publisher", "price"
     ]
 
-    if(!allowFields.includes(sortBy)){
+    if (!allowFields.includes(sortBy)) {
       return res.status(400).json({
         success: false,
         message: "Invalid sorting field"
       })
     }
 
-    if(!["desc", "asc"].includes(order)){
+    if (!["desc", "asc"].includes(order)) {
       return res.status(400).json({
         success: false,
         message: "Invalid order field"
@@ -152,10 +145,10 @@ export const sortBooks = async(req, res)=>{
       books
     });
 
-  }catch(error){
+  } catch (error) {
     res.status(500).json({
-    success: false,
-    message: error.message
+      success: false,
+      message: error.message
     })
 
   }
@@ -163,11 +156,11 @@ export const sortBooks = async(req, res)=>{
 
 
 // search books
-export const searchBooks = async(req, res)=>{
-  try{
-    const {search} = req.query;
+export const searchBooks = async (req, res) => {
+  try {
+    const { search } = req.query;
 
-    if(!search || !search.trim()){
+    if (!search || !search.trim()) {
       return res.status(400).json({
         success: false,
         message: "invalid search"
@@ -182,7 +175,7 @@ export const searchBooks = async(req, res)=>{
             $options: "i"
           }
         },
-                {
+        {
           author: {
             $regex: search.trim(),
             $options: "i"
@@ -191,7 +184,7 @@ export const searchBooks = async(req, res)=>{
       ]
     });
 
-       if (books.length === 0) {
+    if (books.length === 0) {
       return res.status(404).json({
         success: false,
         message: "No books found"
@@ -205,7 +198,7 @@ export const searchBooks = async(req, res)=>{
       books
     });
 
-  }catch(error){
+  } catch (error) {
     res.status(500).json({
       success: false,
       message: error.message

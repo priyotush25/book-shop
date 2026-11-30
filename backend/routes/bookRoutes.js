@@ -5,7 +5,6 @@ import {
   deleteBook,
   getAllBooks,
   getBookByAuthor,
-  getBookByCategory,
   getBookById,
   getBookByTitle,
   getBooksByISBN,
@@ -13,13 +12,16 @@ import {
   getBooksByPublisher,
   searchBooks,
   sortBooks,
-  updateBook,
+  updateBook
 } from "../controllers/bookController.js";
+import upload from "../middleware/uploadMiddleware.js";
 
 const router = express.Router();
 
+
+
 // Add Book
-router.post("/add", addBook);
+router.post("/add", upload.single("image"), addBook);
 
 // Get All Books
 router.get("/", getAllBooks);
